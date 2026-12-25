@@ -34,7 +34,7 @@ async function wait(read, { max = 12000, still = 300, empty = 0 } = {}) {
 }
 async function until(ok, max) { const t = Date.now(); while (Date.now() - t < max) { if (ok()) return true; await sleep(50) } return false }
 async function press(el, ok) {
-  const host = el.closest('a,button,ion-item,ion-button,ion-card,[role=button]');
+  const host = el.closest('a,button,ion-card,ion-item,ion-button,ion-card,[role=button]');
   for (const f of [() => el.click(), () => host?.click(), () => host?.shadowRoot?.querySelector('button,a')?.click()]) {
     f(); if (await until(ok, 1200)) return; if (!inside()) throw Error('login');
   }
@@ -61,16 +61,20 @@ const picture = a => {
 };
 const num = s => parseFloat(String(s).replace(',', '.'));
 
-const weekLinks = () => all('a[href*="/tabs/program/week/"]').filter(a => !a.getAttribute('href').includes('/lessons/'));
-const weekId = a => a.getAttribute('href').match(/week\/([^/?]+)/)?.[1];
-const sessLinks = () => all('a[href*="/lessons/"]').filter(a => a.getAttribute('href').includes('workoutCategorie'));
-const sessId = a => a.getAttribute('href').match(/lessons\/([^/?]+)/)?.[1];
+/* les cartes Ionic portent leur lien en propriété ou dans leur shadow DOM, pas en attribut */
+const link = e => { const v = e.getAttribute('href') || (typeof e.href === 'string' && e.href) || e.shadowRoot?.querySelector('a[href]')?.getAttribute('href') || e.getAttribute('router-link') || e.getAttribute('ng-reflect-router-link') || ''; return String(v) };
+const links = re => { const l = all('a,ion-card,ion-item,ion-button,ion-router-link,[router-link],[ng-reflect-router-link]').filter(e => re.test(link(e))); return l.filter(e => !l.some(o => o !== e && o.contains(e))) };
+const weekLinks = () => links(/\/program\/week\/[^:/?]+(\?|$)/);
+const weekId = a => link(a).match(/week\/([^/?]+)/)?.[1];
+const sessLinks = () => links(/\/lessons\/[^:/?]+(\?|$)/);
+const sessId = a => link(a).match(/lessons\/([^/?]+)/)?.[1];
+const foodLinks = (k = '') => links(RegExp('nutriment=' + k));
 
 const READ = {
   async me() { await root(0); return wait(() => { const h = all('h2').map(txt).find(t => t && !/bienvenue|s[ée]ance/i.test(t)); return h ? { name: h } : null }, { still: 100 }) },
   async weeks() {
     await root(1);
-    return wait(() => weekLinks().map(a => ({ id: weekId(a), name: txt(a.querySelector('h1,h2,h3')), pic: picture(a) })));
+    return wait(() => weekLinks().map(a => ({ id: weekId(a), name: txt(a.querySelector('h1,h2,h3')), pic: picture(a), ok: !!a.querySelector('.check-picto') })));
   },
   async week(w) {
     if (!path().endsWith('/week/' + w)) {
@@ -115,8 +119,8 @@ const READ = {
     });
   },
   async foods(k) {
-    await root(2); await wait(() => all('a[href*="nutriment="]').length);
-    await press(all('a[href*="nutriment=' + k + '"]')[0], () => path().endsWith('/nutriment'));
+    await root(2); await wait(() => foodLinks().length);
+    await press(foodLinks(k)[0], () => path().endsWith('/nutriment'));
     const r = await wait(() => {
       const ps = READ.rows(), o = [];
       ps.forEach((p, i) => { const g = txt(p).match(/^([\d.,]+)\s*grs?$/i); if (g && i) o.push({ n: txt(ps[i - 1]), g: num(g[1]), c: dot(ps[i - 1]) }) }); return o;
@@ -158,7 +162,7 @@ async function pump() {
   jobs.sort((a, b) => b.prio - a.prio || a.n - b.n); const j = jobs.shift(); if (!j) return paint();
   busy = j.key; status();
   try { const [f, ...a] = j.key.split('|'); store[j.key] = { t: Date.now(), v: await READ[f](...a) }; put('store', store) }
-  catch (e) { if (e.message !== 'login') { if (!j.again) jobs.push({ ...j, again: 1 }); else err[j.key] = e.message } }
+  catch (e) { if (e.message !== 'login') { if (!j.again) jobs.push({ ...j, again: 1 }); else { err[j.key] = e.message; snap(j.key, e.message) } } }
   const k = busy; busy = null; paint(k); pump();
 }
 const val = k => store[k]?.v;
@@ -224,7 +228,7 @@ const SCREEN = {
       (ss?.length > 1 ? `<h2>Cette semaine</h2><div class="two">${ss.map(s => sess(w0.id, s)).join('')}</div>` : '') +
       `<h2>En ce moment</h2><div class="two"><button class="card" data-tab="prog"><p class="m">Poids</p>${po ? po.length ? `<p class="big">${fr(po[0].v)} <small>kg</small></p><p class="m">${dfr(po[0].d)}</p>` : '<p>Aucune mesure</p>' : hold('measure|poids', 50)}</button><button class="card" data-tab="food"><p class="m">Par portion</p>${nu ? `<p>${['protein', 'carbohydrate', 'lipid'].map((k, i) => `<b>${fr(nu.macros[k] ?? 0)} g</b> ${['protéines', 'glucides', 'lipides'][i]}`).join('<br>')}</p>` : hold('nutrition', 50)}</button></div>`;
   },
-  train() { const w = val('weeks'); return `<h1>Programme</h1>` + (w ? `<p class="m">${w.length} semaines</p>` + w.map((x, i) => `<button class="pic" style="min-height:${i ? 110 : 200}px;padding:18px;margin-top:14px;${x.pic ? `background-image:url('${esc(encodeURI(decodeURI(x.pic)))}')` : ''}" data-go="week" data-w="${esc(x.id)}"><h3 style="font-size:${i ? 20 : 26}px">${esc(wname(x))}</h3>${i ? '' : '<p class="m">La plus récente</p>'}</button>`).join('') : hold('weeks', 130, 4)) },
+  train() { const w = val('weeks'); return `<h1>Programme</h1>` + (w ? `<p class="m">${w.length} semaines</p>` + w.map((x, i) => `<button class="pic" style="min-height:${i ? 110 : 200}px;padding:18px;margin-top:14px;${x.pic ? `background-image:url('${esc(encodeURI(decodeURI(x.pic)))}')` : ''}" data-go="week" data-w="${esc(x.id)}"><h3 style="font-size:${i ? 20 : 26}px">${esc(wname(x))}</h3>${x.ok ? '<p class="m">Semaine faite</p>' : i ? '' : '<p class="m">La plus récente</p>'}</button>`).join('') : hold('weeks', 130, 4)) },
   week() { const k = 'week|' + V.w, s = val(k); return head(wname(val('weeks')?.find(x => x.id === V.w))) + (s ? s.map(x => `<button class="pic hero" ${bg(x.pic)} data-go="session" data-w="${esc(V.w)}" data-x="${esc(x.id)}"><h2>${esc(nice(x.name))}</h2><p class="m">Voir les exercices</p></button>`).join('') : hold(k, 280, 2)) },
   session() {
     const k = `session|${V.w}|${V.x}`, L = val(k), s = val('week|' + V.w)?.find(x => x.id === V.x), c = count(V.x);
@@ -257,10 +261,16 @@ ${e.tip ? `<div class="tip"><p class="m">Conseil du coach</p><p>${esc(e.tip)}</p
   }
 };
 /* structure de la page, sans aucun texte ni identifiant, pour réparer la lecture si le site change */
+const hide = u => (u || '').split('?')[0].replace(/^https?:\/\/[^/]+/, '').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, 'ID');
+function outline(e, n = 0) {
+  const l = link(e), kids = /^(svg|iframe)$/i.test(e.tagName) ? [] : [...e.children].map(c => outline(c, n + 1)), out = [];
+  kids.forEach((k, i) => { if (k !== kids[i - 1]) { let c = 1; while (kids[i + c] === k) c++; out.push(c > 1 ? k + ' ×' + c : k) } });
+  return ' '.repeat(n) + e.tagName.toLowerCase() + (e.classList.length ? '.' + [...e.classList].join('.') : '') + (l ? ' ' + hide(l) : '') + (shown(e) ? '' : ' (masqué)') + (out.length ? '\n' + out.join('\n') : '');
+}
+const snaps = {};
+const snap = (k, m) => { try { snaps[k.split('|')[0]] = `== ${k.split('|')[0]} : ${m}\n${hide(path())}\n${outline(page()).slice(0, 5000)}` } catch {} };
 function diag() {
-  const out = [], hide = u => (u || '').split('?')[0].replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, 'ID');
-  (function go(e, n) { if (out.length > 400) return; out.push(' '.repeat(n) + e.tagName.toLowerCase() + (e.classList.length ? '.' + [...e.classList].join('.') : '') + (e.hasAttribute('href') ? ' ' + hide(e.getAttribute('href')) : '') + (shown(e) ? '' : ' (masqué)')); if (!/svg|iframe/i.test(e.tagName)) [...e.children].forEach(c => go(c, n + 1)) })(page(), 0);
-  const t = document.createElement('textarea'); t.value = hide(path()) + '\n' + JSON.stringify(Object.fromEntries(Object.entries(err).map(([k, v]) => [k.split('|')[0], v]))) + '\n' + out.join('\n'); document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+  const t = document.createElement('textarea'); t.value = 'Coach Live v3\n' + (Object.values(snaps).join('\n\n') || hide(path()) + '\n' + outline(page())); document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
 }
 const KS = [['protein', 'Protéines', 'P'], ['carbohydrate', 'Glucides', 'G'], ['lipid', 'Lipides', 'L']];
 const sess = (w, s) => `<button class="pic" style="min-height:130px;padding:14px;${s.pic ? `background-image:url('${esc(encodeURI(decodeURI(s.pic)))}')` : ''}" data-go="session" data-w="${esc(w)}" data-x="${esc(s.id)}"><h3>${esc(nice(s.name))}</h3></button>`;

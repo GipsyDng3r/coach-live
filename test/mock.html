@@ -1,17 +1,18 @@
 <!DOCTYPE html><meta charset=utf-8><style>body{margin:0}.ion-page{position:absolute;inset:0 0 60px;overflow:auto}.ion-page-hidden{display:none}ion-tab-bar{position:fixed;bottom:0;display:flex}ion-tab-button{padding:15px;display:block}.dot{display:inline-block;width:10px;height:10px}</style>
 <ion-router-outlet id=o></ion-router-outlet><ion-tab-bar><ion-tab-button>h</ion-tab-button><ion-tab-button>p</ion-tab-button><ion-tab-button>n</ion-tab-button><ion-tab-button>e</ion-tab-button><ion-tab-button>s</ion-tab-button></ion-tab-bar>
 <script>
+customElements.define('ion-card',class extends HTMLElement{connectedCallback(){if(!this.shadowRoot){this.href=this.dataset.u;this.attachShadow({mode:'open'}).innerHTML='<a href="'+this.href+'"><slot></slot></a>';this.addEventListener('click',e=>{e.preventDefault();nav(this.dataset.u)})}}});
 const R=['/tabs/home','/tabs/program','/tabs/nutrition','/tabs/evolution','/tabs/shop'],P={};let prev;window.writes=0;
 const X=[['Echauffement',1,10,0,0,''],['PULL OVER MACHINE',2,11,50,60,''],['Fentes',3,10,5,60,'décompose']];
 const nav=u=>{history.pushState({},'',u);draw()};onpopstate=()=>draw();
 document.querySelectorAll('ion-tab-button').forEach((b,i)=>b.onclick=()=>nav(R[i]));
 function html(p){
- if(p==='/tabs/home')return'<h2>ludo test</h2><h1>Reprendre</h1><a href="/tabs/program/week/:id/lessons/:id/lesson/undefined?x"><h2>semaine 26 - 2 séances</h2></a>';
- if(p==='/tabs/program')return['w1|semaine 26','w2|'].map(x=>{const[i,n]=x.split('|');return`<a href="/tabs/program/week/${i}?weekName=${n}"><h2>${n}</h2><p>Retrouvez</p></a>`}).join('');
- if(/week\/w\d$/.test(p))return['a|HAUT DU CORPS','b|Jambes / Abdos'].map(x=>{const[i,n]=x.split('|');return`<a href="/tabs/program/week/:id/lessons/${i}?workoutCategorie=x"><h2>${n}</h2></a>`}).join('');
+ if(p==='/tabs/home')return'<h2>ludo test</h2><h1>Reprendre</h1><ion-card style="display:block" data-u="/tabs/program/week/:id/lessons/:id/lesson/undefined?x"><h2>semaine 26 - 2 séances</h2></ion-card>';
+ if(p==='/tabs/program')return['w1|semaine 26','w2|'].map(x=>{const[i,n]=x.split('|');return`<ion-card style="display:block" data-u="/tabs/program/week/${i}?weekName=${n}"><h2>${n}</h2><p>Retrouvez</p></ion-card>`}).join('');
+ if(/week\/w\d$/.test(p))return['a|HAUT DU CORPS','b|Jambes / Abdos'].map(x=>{const[i,n]=x.split('|');return`<ion-card style="display:block" data-u="/tabs/program/week/:id/lessons/${i}?workoutCategorie=x"><h2>${n}</h2></ion-card>`}).join('');
  if(/lessons\/[ab]$/.test(p))return X.map((x,i)=>`<button onclick="nav('/tabs/program/week/:id/lessons/:id/lesson/${i}')"><p>${x[0]}</p><svg></svg></button>`).join('');
  const e=p.match(/lesson\/(\d)$/);if(e){const x=X[e[1]];return`<iframe src="about:blank#https://www.youtube.com/embed/_388XaGt858?"></iframe><p>${x[1]} Séries</p><p>${x[2]} Répétitions</p><p>${x[3]} Kgs</p><h1>${x[0]}</h1><h3>Conseil</h3><button>Temps de repos : ${x[4]}s</button><a onclick="writes++">Terminer</a><div><h2>Conseils</h2><div>${x[5]||"Le coach n'a pas indiqué de conseils"}</div></div>`}
- if(p==='/tabs/nutrition')return[['protein',39,'Protéines'],['carbohydrate',70,'Glucides'],['lipid',15,'Lipides']].map(m=>`<a href="/tabs/nutrition/nutriment?nutriment=${m[0]}"><p>${m[1]}g/portion</p><p>${m[2]}</p></a>`).join('')+'<h2>Diète</h2><p id=d></p>';
+ if(p==='/tabs/nutrition')return[['protein',39,'Protéines'],['carbohydrate',70,'Glucides'],['lipid',15,'Lipides']].map(m=>`<ion-card style="display:block" data-u="/tabs/nutrition/nutriment?nutriment=${m[0]}"><p>${m[1]}g/portion</p><p>${m[2]}</p></ion-card>`).join('')+'<h2>Diète</h2><p id=d></p>';
  if(p.endsWith('nutriment'))return'<p>Aliments à volonté</p>'+[['agneau',134,'#ff9f0a'],['BAR',165,'#0c0'],['brebis',159,'#c00']].map(f=>`<button><p><span class=dot style="background:${f[2]}"></span>${f[0]}</p><p>${f[1]} GRS</p></button>`).join('');
  if(p==='/tabs/evolution')return["POIDS","TOUR D'ÉPAULE","TOUR DE BRAS","TOUR DE TAILLE"].map(m=>`<button onclick="nav('/tabs/evolution/graph?kind=x')"><p>${m}</p></button>`).join('');
  if(p.endsWith('graph'))return'<button onclick="writes++">+ Ajouter</button>'+[['25/09/2026','82,7'],['05/09/2026','82,5'],['26/08/2026','83,5']].map(x=>`<div><p>${x[0]}</p><p>${x[1]} kgs</p></div>`).join('');return''}
