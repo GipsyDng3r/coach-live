@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
-    try { for (String f : new String[] {"fonts.js", "art.js", "coach.js"}) try (InputStream in = getAssets().open(f)) { js += new String(all(in), StandardCharsets.UTF_8) + "\n"; } }
+    try { for (String f : new String[] {"fonts.js", "art.js", "poses.js", "coach.js"}) try (InputStream in = getAssets().open(f)) { js += new String(all(in), StandardCharsets.UTF_8) + "\n"; } }
     catch (Exception e) { throw new RuntimeException(e); }
     web = new WebView(this);
     box = new FrameLayout(this);

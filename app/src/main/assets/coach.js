@@ -224,7 +224,7 @@ nav{display:flex;background:var(--card);margin:0 12px 12px;border-radius:26px;pa
 .st{width:46px;height:46px;border-radius:13px;background:var(--red);color:var(--pap);display:grid;place-items:center;font:400 30px/1 CoachDela,sans-serif;transform:rotate(-8deg);border:3px solid var(--pap)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:var(--card);border-radius:24px;padding:16px;width:100%;display:block}.big{font-size:32px;line-height:1.15}.big small{font-size:16px}
 .mac{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mac .card{padding:14px 8px;text-align:center}.mac svg{width:76px;height:60px;margin:0 auto 8px}.mac .big{font-size:25px}.mac .card:nth-child(1){background:#4a2a55}.mac .card:nth-child(2){background:#2b4a7d}.mac .card:nth-child(3){background:#25564f}
-.ex{display:flex;align-items:center;gap:14px;width:100%;padding:9px 0;min-height:78px}.ex .th{width:92px;height:62px;border-radius:16px;background:var(--hi) center/cover;flex:none;display:grid;place-items:center;font:400 20px CoachDela;color:var(--mut)}.ex div:nth-child(2){flex:1}.ex .st{width:44px;height:44px;font-size:27px;border-width:2px;border-radius:12px}.ok{color:var(--grn)}.bad{color:#ffb0a2}
+.ex{display:flex;align-items:center;gap:14px;width:100%;padding:7px 0;min-height:94px}.ex .th{width:112px;height:80px;border-radius:18px;flex:none;overflow:hidden;padding:2px}.ex .pose{width:100%;height:100%}.ex div:nth-child(2){flex:1}.ex .st{width:44px;height:44px;font-size:27px;border-width:2px;border-radius:12px}.ok{color:var(--grn)}.bad{color:#ffb0a2}
 .sk{background:var(--card);border-radius:22px;animation:sk 1.2s infinite}
 .err{background:#4a2444;border-radius:20px;padding:16px;margin-top:14px}.err button{font-weight:800;min-height:44px;margin-right:18px;color:var(--gold)}
 .head{display:flex;align-items:center;gap:12px;margin-bottom:14px}.head h1{font-size:23px}.ib{width:48px;height:48px;border-radius:17px;background:var(--card);display:grid;place-items:center;flex:none}
@@ -235,9 +235,10 @@ input,textarea{font:inherit;color:#fff;background:var(--card);border:0;border-ra
 .d{background:var(--card);border-radius:22px;padding:16px 18px;margin-top:12px}.d p{margin-top:7px;color:#e4e5f8}.d h3{color:var(--gold)}
 #gr{width:100%;height:230px;margin-top:14px}.li{display:flex;justify-content:space-between;padding:13px 0;border-bottom:2px solid var(--card)}
 .app.play nav,.app.play #st{display:none}.bars{display:flex;gap:4px;margin:4px 0 14px}.bars i{flex:1;height:7px;border-radius:4px;background:var(--hi);transform:skewX(-24deg)}.bars .y{background:var(--red)}.bars .c{background:var(--gold)}
-.vid{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:var(--card) center/cover;display:grid;place-items:center;width:100%}.vid iframe{width:100%;height:100%;border:0}.vid span{width:72px;height:72px;border-radius:50%;background:var(--red);color:var(--ink);display:grid;place-items:center}
+.vid{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:var(--card) center/cover;display:grid;place-items:center;width:100%}.vid iframe{width:100%;height:100%;border:0}.vid .pose{height:100%;width:100%}.vid span{position:absolute;right:10px;top:10px;min-height:44px;padding:0 16px 0 11px;border-radius:22px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px}.k-r{background:#ffc39c}.k-b{background:#a9dcf2}.k-g{background:#ffc4d4}.k-y{background:#c9ccff}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:16px 0 18px;font-weight:800;color:var(--mut)}.tri b{display:block;font-size:42px;line-height:1.15;color:#fff}.tri div:last-child b{color:var(--gold)}
 .dots{display:flex;gap:10px}.dots button{flex:1;height:58px;border-radius:18px;border:3px dashed var(--hi);display:grid;place-items:center;font:400 20px CoachDela}.dots .y{border:3px solid var(--pap);background:var(--red);color:var(--pap);font-size:34px}.dots .fresh{animation:stamp .28s both}
+.chr{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:24px;padding:10px;margin-top:14px}.chr .ib{background:var(--hi);width:56px;height:56px;font-weight:800;text-align:center}.chr .ib:disabled{opacity:.35}.chr .rs{flex:1;text-align:center;min-height:56px}.chr b{display:flex;align-items:center;justify-content:center;gap:4px;font:400 24px/1.2 CoachDela;color:var(--gold)}
 .tip{position:relative;background:var(--pap);color:var(--ink);border-radius:22px;padding:14px 16px;margin:26px 0 0 74px}.tip .m{color:#5d5570;font-weight:800}.tip .dar{position:absolute;left:-78px;top:0;width:66px;height:66px}.tip::before{content:"";position:absolute;left:-13px;top:24px;border:8px solid #0000;border-right:14px solid var(--pap);border-left:0}
 #rest{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:26px 22px 22px;text-align:center;background-color:#1a1c45}#rest .ring{position:relative;width:250px;height:250px;display:grid;place-items:center;margin-top:6vh}#rest .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}#rest .ring b{font:400 66px/1 CoachDela;font-variant-numeric:tabular-nums}#rest .dar{width:180px;height:180px;margin-bottom:-34px;animation:bob 3.4s ease-in-out infinite}#rest .btm{width:100%;background:#15162f;border-radius:28px;padding:4px 16px 18px;z-index:1}#rest .sm{position:absolute;bottom:32%;width:46px;height:46px;border-radius:50%;background:#fff;opacity:0;animation:steam 4s linear infinite}
 #don{position:absolute;inset:0;pointer-events:none;z-index:3}#don>*{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%)}#don .rays{width:190vmax;height:190vmax}#don svg:last-child{width:330px;height:240px}#don{animation:pop .75s both}
@@ -248,8 +249,6 @@ input,textarea{font:inherit;color:#fff;background:var(--card);border:0;border-ra
 const q = s => $.querySelector(s), app = q('.app'), view = q('#view');
 const TABS = [['home', 'Accueil', '家'], ['train', 'Programme', '力'], ['food', 'Nutrition', '食'], ['prog', 'Progrès', '進']];
 let V = { s: 'home' }, stack = [], tab = 'home', done = get('done', {}), logs = get('logs', []);
-const bg = u => u ? `style="background-image:url('${esc(encodeURI(decodeURI(u)))}')"` : '';
-const thumb = id => id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '';
 const sk = (h, n = 1) => Array(n).fill(`<div class="sk" style="height:${h}px;margin-top:12px"></div>`).join('');
 const fr = n => String(Math.round(n * 10) / 10).replace('.', ',');
 const dfr = d => d.split('-').reverse().join('/');
@@ -279,19 +278,20 @@ const SCREEN = {
     const k = `session|${V.w}|${V.x}`, L = val(k), s = val('week|' + V.w)?.find(x => x.id === V.x), c = count(V.x), n = s?.name || 'Séance';
     return `<div class="ban s-${scene(n)}" style="height:190px"><button class="ib" data-back aria-label="Retour" style="position:absolute;left:18px;top:14px">${ic('back')}</button><h1>${esc(nice(n))}</h1></div>` + (L ? `<button class="cta" data-start style="margin-top:0">${ic('play')}${c ? 'Reprendre' : 'Commencer'}</button><h2>${L.length} exercices</h2>` + L.map((n, i) => {
       const e = val(ek(V.w, V.x, i)), d = done[V.x]?.[i] || 0;
-      return `<button class="ex" data-ex="${i}"><div class="th" ${bg(thumb(e?.video))}>${e?.video ? '' : i + 1}</div><div><h3>${esc(nice(n))}</h3><p class="m">${e ? `${e.sets} × ${e.reps}${e.kg ? `, ${fr(e.kg)} kg` : ''}` : err[ek(V.w, V.x, i)] ? 'Toucher pour relire' : 'Lecture…'}</p>${{ wait: '<p class="m">Envoi…</p>', ok: '<p class="m ok">Envoyé au coach</p>', ko: '<p class="m bad">Pas envoyé</p>', maybe: '<p class="m bad">Envoi à vérifier</p>' }[sent[sk1(V.w, V.x, i)]?.st] || ''}</div>${e && d >= e.sets ? '<span class="st" aria-label="Fait">済</span>' : ''}</button>`;
-    }).join('') : hold(k, 78, 6));
+      return `<button class="ex" data-ex="${i}"><div class="th ${A.tint(n)}">${A.pose(n)}</div><div><h3>${esc(nice(n))}</h3><p class="m">${e ? `${e.sets} × ${e.reps}${e.kg ? `, ${fr(e.kg)} kg` : ''}` : err[ek(V.w, V.x, i)] ? 'Toucher pour relire' : 'Lecture…'}</p>${{ wait: '<p class="m">Envoi…</p>', ok: '<p class="m ok">Envoyé au coach</p>', ko: '<p class="m bad">Pas envoyé</p>', maybe: '<p class="m bad">Envoi à vérifier</p>' }[sent[sk1(V.w, V.x, i)]?.st] || ''}</div>${e && d >= e.sets ? '<span class="st" aria-label="Fait">済</span>' : ''}</button>`;
+    }).join('') : hold(k, 80, 6));
   },
   play() {
     const L = val(`session|${V.w}|${V.x}`) || [], k = ek(V.w, V.x, V.i), e = val(k), d = done[V.x]?.[V.i] || 0;
     const bars = `<div class="head" style="margin-bottom:6px"><button class="ib" data-back aria-label="Quitter la séance">${ic('back')}</button><p class="m">Exercice ${V.i + 1} sur ${L.length}</p></div><div class="bars">${L.map((_, i) => { const x = val(ek(V.w, V.x, i)); return `<i class="${i === V.i ? 'c' : x && (done[V.x]?.[i] || 0) >= x.sets ? 'y' : ''}"></i>` }).join('')}</div>`;
     if (!e) return bars + `<h1>${esc(nice(L[V.i]))}</h1>` + hold(k, 200, 2);
-    return bars + `<div id="vbox">${e.video ? `<button class="vid" data-vid="${e.video}" aria-label="Lire la vidéo" ${bg(thumb(e.video))}><span>${ic('play')}</span></button>` : `<div class="vid s-${scene(val('week|' + V.w)?.find(x => x.id === V.x)?.name || '')}"></div>`}</div><h1 style="margin-top:18px">${esc(nice(e.name))}</h1>
+    return bars + `<div id="vbox">${e.video ? `<button class="vid ${A.tint(e.name)}" data-vid="${e.video}" aria-label="Lire la vidéo du coach">${A.pose(e.name)}<span>${ic('play')}Vidéo</span></button>` : `<div class="vid ${A.tint(e.name)}">${A.pose(e.name)}</div>`}</div><h1 style="margin-top:18px">${esc(nice(e.name))}</h1>
 <div class="tri"><div><b>${e.sets}</b>séries</div><div><b>${e.reps}</b>rép.</div><div><b>${e.kg ? fr(e.kg) : '–'}</b>kg</div></div>
 <div class="dots">${Array.from({ length: e.sets }, (_, n) => `<button data-set="${n}" class="${n < d ? 'y' : ''}${n === d - 1 && fresh ? ' fresh' : ''}" aria-pressed="${n < d}" aria-label="Série ${n + 1}">${n < d ? '済' : n + 1}</button>`).join('')}</div>
 <button class="cta" data-next>${d < e.sets ? `Série ${d + 1} faite` : V.i < L.length - 1 ? 'Exercice suivant' : 'Terminer la séance'}</button>
 ${d < e.sets ? `<button class="cta alt" data-skip>${V.i < L.length - 1 ? 'Passer cet exercice' : 'Terminer la séance'}</button>` : ''}
-${e.tip ? `<div class="tip">${A.daruma('easy', 2)}<p class="m">Conseil du coach</p><p>${esc(e.tip)}</p></div>` : ''}<p class="m" style="margin-top:16px">Repos : ${e.rest} s</p>`;
+<div class="chr"><button class="ib" data-rm aria-label="Moins 15 secondes" ${restOf(e) <= 15 ? 'disabled' : ''}>−15</button><button class="rs" data-rs><span class="m">Lancer le repos</span><b>${ic('play')}${mmss(restOf(e) || 60)}</b></button><button class="ib" data-rp aria-label="Plus 15 secondes">+15</button></div>
+${e.tip ? `<div class="tip">${A.daruma('easy', 2)}<p class="m">Conseil du coach</p><p>${esc(e.tip)}</p></div>` : ''}`;
   },
   rate() {
     const e = val(ek(V.w, V.x, V.i)), o = sent[sk1(V.w, V.x, V.i)];
@@ -319,7 +319,7 @@ function outline(e, n = 0) {
 const snaps = {};
 const snap = (k, m) => { try { snaps[k.split('|')[0]] = `== ${k.split('|')[0]} : ${m}\n${hide(path())}\n${outline(page()).slice(0, 5000)}` } catch {} };
 function diag() {
-  const t = document.createElement('textarea'); t.value = 'Coach Live v5\n' + (Object.values(snaps).join('\n\n') || hide(path()) + '\n' + outline(page())); document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+  const t = document.createElement('textarea'); t.value = 'Coach Live v6\n' + (Object.values(snaps).join('\n\n') || hide(path()) + '\n' + outline(page())); document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
 }
 function endMsg() {
   const a = Object.keys(sent).filter(k => k.startsWith(`${V.w}|${V.x}|`)).map(k => sent[k].st), n = x => a.filter(y => y === x).length, p = (k, t, u) => k ? [k + ' ' + (k > 1 ? u : t)] : [];
@@ -379,16 +379,19 @@ function go(t) { tab = t; stack = []; show({ s: t }, false) }
 function site(on) { paused = on; app.hidden = on; q('#pill').hidden = !on; host.style.pointerEvents = on ? 'none' : ''; host.style.inset = on ? 'auto 0 0' : ''; if (!on) show(V.s === 'end' ? { s: 'home' } : V, false) }
 
 /* séance guidée */
+const mmss = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+/* repos prévu par le coach, sauf si la personne l'a réglé elle-même pour cet exercice */
+const restOf = e => V.rs ?? e.rest;
 let restEnd = 0, restLen = 1, ac;
 function finish() { const n = count(V.x); logs.push({ s: V.x, w: V.w, t: Date.now(), n }); put('logs', logs); delete done[V.x]; put('done', done); stack = []; tab = 'home'; show({ s: 'end', n, w: V.w, x: V.x }, false) }
 function nextEx() { const L = val(`session|${V.w}|${V.x}`); if (V.i < L.length - 1) show({ s: 'play', w: V.w, x: V.x, i: V.i + 1 }, false); else finish() }
 const don = () => { const b = q('#don'); b.hidden = true; b.innerHTML = A.rays(40, '#fff4e2cc') + A.boom; void b.offsetWidth; b.hidden = false; clearTimeout(don.t); don.t = setTimeout(() => { b.hidden = true; b.innerHTML = '' }, 760); navigator.vibrate?.(60) };
 let timer = 0;
 const startRest = sec => { if (!sec) return; restLen = sec * 1000; restEnd = Date.now() + restLen; try { ac ??= new AudioContext; ac.resume() } catch {} clearInterval(timer); timer = setInterval(tick, 200); tick() };
-const rate = () => show({ s: 'rate', w: V.w, x: V.x, i: V.i });
-function setDone(n) { const e = val(ek(V.w, V.x, V.i)); (done[V.x] ||= {})[V.i] = n; put('done', done); don(); if (n >= e.sets) return rate(); fresh = true; render(true); fresh = false; built = ''; const id = V; setTimeout(() => { if (V === id) startRest(e.rest) }, e.rest ? 650 : 0) }
+const rate = () => show({ s: 'rate', w: V.w, x: V.x, i: V.i, rs: V.rs });
+function setDone(n) { const e = val(ek(V.w, V.x, V.i)); (done[V.x] ||= {})[V.i] = n; put('done', done); don(); if (n >= e.sets) return rate(); fresh = true; render(true); fresh = false; built = ''; const id = V; setTimeout(() => { if (V === id) startRest(restOf(e)) }, 650) }
 /* après l'évaluation : exercice suivant, avec le repos */
-function leave() { const e = val(ek(V.w, V.x, V.i)); stack.pop(); nextEx(); if (V.s === 'play') startRest(e.rest) }
+function leave() { const t = restOf(val(ek(V.w, V.x, V.i))); stack.pop(); nextEx(); if (V.s === 'play') startRest(t) }
 function tick() {
   const r = q('#rest'); if (!restEnd) { clearInterval(timer); r.hidden = true; r.innerHTML = ''; return }
   const l = restEnd - Date.now(); if (l <= 0) { restEnd = 0; try { navigator.vibrate?.([200, 100, 200]); const o = ac.createOscillator(); o.frequency.value = 880; o.connect(ac.destination); o.start(); o.stop(ac.currentTime + .4) } catch {} return tick() }
@@ -403,6 +406,8 @@ $.addEventListener('click', ev => {
   if (h('retry')) { ask(d.retry, 9); return render(true) }
   if (h('diag')) { diag(); b.textContent = 'Copié'; return }
   if (h('go')) return show({ s: d.go, w: d.w, x: d.x, k: d.k });
+  if (h('rs')) return startRest(restOf(val(ek(V.w, V.x, V.i))) || 60);
+  if (h('rm') || h('rp')) { V.rs = Math.min(600, Math.max(15, (restOf(val(ek(V.w, V.x, V.i))) || 60) + (h('rp') ? 15 : -15))); return render(true) }
   if (h('lv')) { V.lv = d.lv; $.querySelectorAll('[data-lv]').forEach(x => x.setAttribute('aria-pressed', x === b)); q('[data-send]').disabled = false; return }
   if (h('send')) { const id = sk1(V.w, V.x, V.i); if (!V.lv || sent[id]?.st === 'wait') return; b.disabled = true; sent[id] = { w: V.w, name: val(ek(V.w, V.x, V.i)).name, level: V.lv, note: q('#note').value.trim(), st: 'wait' }; put('sent', sent); leave(); return ask('SEND|' + id, 99) }
   if (h('nosend')) return leave();
