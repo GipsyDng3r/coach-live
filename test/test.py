@@ -15,4 +15,14 @@ with P() as p:
     c('nav [data-tab=prog]'); g.wait_for_timeout(3000); g.screenshot(path='/tmp/6.png')
     c('[data-m=bras]'); g.wait_for_timeout(3000)
     s=g.evaluate('__coach.state()'); print(json.dumps({k:v['v'] for k,v in s['store'].items()},ensure_ascii=False)[:2600]); print('err',s['err'],er,'ecritures',g.evaluate('writes'))
+    w0=g.evaluate('writes'); c('nav [data-tab=home]'); g.wait_for_timeout(1500); c('[data-go=session]'); g.wait_for_timeout(7000)
+    c('[data-ex="1"]'); g.wait_for_timeout(1500)
+    while g.locator('#coach-root [data-next]').count():
+        c('[data-next]'); g.wait_for_timeout(200)
+        if g.locator('#coach-root [data-rx]').is_visible(): c('[data-rx]')
+        g.wait_for_timeout(200)
+        if g.locator('#coach-root [data-lv]').count(): break
+    c('[data-lv=Moyen]'); g.locator('#coach-root #note').fill('Épaule <b>ok'); g.screenshot(path='/tmp/7.png'); c('[data-send]'); g.wait_for_timeout(9000)
+    print('ecritures avant',w0,'apres',g.evaluate('[writes,window.sentLog]'), g.evaluate('localStorage["coach-sent"]'), g.evaluate('__coach.state().V'), er)
+    c('[data-rx]'); g.evaluate('__coach.back()'); g.wait_for_timeout(2500); g.screenshot(path='/tmp/8.png')
     b.close()

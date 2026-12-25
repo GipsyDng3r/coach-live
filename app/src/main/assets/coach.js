@@ -1,5 +1,5 @@
 /* Coach Live : lit l'espace SCP Gym de la personne connectée, dans sa propre session, et l'affiche autrement.
-   Lecture seule : ce script ne clique jamais sur « Terminer » ni sur « Ajouter ». */
+   Une seule écriture possible : l'évaluation d'un exercice, quand la personne touche « Envoyer à mon coach ». */
 (() => {
 if (window.__coach) return;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -134,6 +134,26 @@ const READ = {
     history.back(); await until(() => path() === ROOTS[3], 1500); return r;
   }
 };
+/* envoi d'une évaluation : un seul essai, et un seul clic sur « Continuer », pour ne jamais envoyer deux fois */
+async function sendRating(id) {
+  const o = sent[id], [, s, i] = id.split('|'); let clicked = false;
+  const mark = (st) => { o.st = st; put('sent', sent) };
+  try {
+    const names = await READ.session(o.w, s), p = READ.rows()[+i];
+    if (!p || names[+i].toLowerCase() !== o.name.toLowerCase()) throw Error('absent');
+    await press(p, () => path().includes('/lesson/'));
+    await wait(() => { const t = all('h1').map(txt)[0]; return t && t.toLowerCase() === o.name.toLowerCase() ? t : null });
+    const end = await wait(() => links(/\/rating(\?|$)/)); await press(end[0], () => path().endsWith('/rating'));
+    const pick = await wait(() => all('p').filter(e => txt(e).toLowerCase() === o.level.toLowerCase())); pick[0].click();
+    if (o.note) { const t = page().querySelector('textarea'); if (!t) throw Error('timeout'); t.value = o.note; for (const n of ['input', 'change', 'blur']) t.dispatchEvent(new Event(n, { bubbles: true })) }
+    const go = () => all('ion-button,button').find(b => /^continuer$/i.test(txt(b)));
+    const ready = () => { const b = go(); return b && !b.disabled && !b.classList.contains('button-disabled') && b.getAttribute('aria-disabled') !== 'true' };
+    if (!await until(ready, 3000)) throw Error('timeout');
+    if (paused) throw Error('timeout');
+    clicked = true; mark('maybe'); go().click();
+    if (await until(() => !path().endsWith('/rating'), 10000) && path().includes('/lesson')) mark('ok'); else snap('envoi|', 'a verifier');
+  } catch (e) { if (!clicked) mark('ko'); snap('envoi|', e.message) }
+}
 /* pastille de couleur d'un aliment : v(ert), o(range), r(ouge) */
 function dot(p) {
   const box = p.closest('button,ion-item,[role=button]') || p.parentElement;
@@ -150,17 +170,19 @@ function dot(p) {
 const MES = { poids: ['Poids', /^poids/i, 'kg'], epaule: ['Épaules', /[ée]paule/i, 'cm'], bras: ['Bras', /bras/i, 'cm'], poitrine: ['Poitrine', /poitrine/i, 'cm'], taille: ['Taille', /taille/i, 'cm'], fessier: ['Fessiers', /fessier/i, 'cm'], cuisse: ['Cuisses', /cuisse/i, 'cm'] };
 
 /* file d'attente : une seule lecture à la fois, la plus urgente d'abord */
+let sent = get('sent', {}); for (const k in sent) if (sent[k].st === 'wait') sent[k].st = 'ko';
 let store = get('store', {}), err = {}, jobs = [], busy = null, paused = false;
 function ask(key, prio = 1, force = true) {
   if (busy === key) return; const j = jobs.find(j => j.key === key); if (j) { j.prio = Math.max(j.prio, prio); return }
   if (!force && store[key] && Date.now() - store[key].t < 60000) return;
   delete err[key]; jobs.push({ key, prio, n: ask.n = (ask.n || 0) + 1 }); pump();
 }
-const drop = keep => jobs = jobs.filter(j => keep(j.key));
+const drop = keep => jobs = jobs.filter(j => j.key.startsWith('SEND|') || keep(j.key));
 async function pump() {
   if (busy || paused || !inside()) return;
   jobs.sort((a, b) => b.prio - a.prio || a.n - b.n); const j = jobs.shift(); if (!j) return paint();
   busy = j.key; status();
+  if (j.key.startsWith('SEND|')) { await sendRating(j.key.slice(5)); busy = null; paint(); return pump() }
   try { const [f, ...a] = j.key.split('|'); store[j.key] = { t: Date.now(), v: await READ[f](...a) }; put('store', store) }
   catch (e) { if (e.message !== 'login') { if (!j.again) jobs.push({ ...j, again: 1 }); else { err[j.key] = e.message; snap(j.key, e.message) } } }
   const k = busy; busy = null; paint(k); pump();
@@ -190,6 +212,7 @@ nav{display:flex;background:var(--card);padding:6px 6px 8px}nav button{flex:1;di
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:var(--card);border-radius:22px;padding:16px;width:100%;display:block}.big{font-size:32px;font-weight:800;line-height:1.1}.big small{font-size:16px}
 .mac{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mac .card{padding:14px 12px}.mac .card i{display:block;width:26px;height:6px;border-radius:3px;margin-bottom:10px}.P{background:#ff6f7f}.G{background:#ffc53d}.L{background:#5cb8ff}
 .ex{display:flex;align-items:center;gap:14px;width:100%;padding:10px 0;min-height:76px}.ex .th{width:84px;height:58px;border-radius:14px;background:var(--hi) center/cover;flex:none;display:grid;place-items:center;font-weight:800;color:var(--mut)}.ex div:nth-child(2){flex:1}.ex .ok{color:var(--grn)}
+.bad{color:#ff9aa6}textarea{font:inherit;color:#fff;background:var(--card);border:0;border-radius:18px;width:100%;min-height:110px;padding:14px 16px;margin-top:10px;resize:none}textarea:focus-visible{outline:3px solid var(--red)}.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.lv button{min-height:76px;border-radius:18px;background:var(--card);text-align:center;font-weight:700}.lv [aria-pressed=true]{background:#fff;color:#101114}.cta:disabled{opacity:.4}
 .sk{background:var(--card);border-radius:20px;animation:sk 1.2s infinite}
 .err{background:#3a1a20;border-radius:18px;padding:16px;margin-top:14px}.err button{font-weight:700;min-height:44px;margin-right:18px;color:#ff9aa6}
 .head{display:flex;align-items:center;gap:12px;margin-bottom:14px}.ib{width:48px;height:48px;border-radius:16px;background:var(--card);display:grid;place-items:center;flex:none}
@@ -218,6 +241,7 @@ const wname = w => w?.name ? nice(w.name) : 'Semaine sans nom';
 const hold = (k, h, n) => err[k] ? `<div class="err"><p>${err[k] === 'absent' ? 'Cet élément n\'est plus sur SCP Gym.' : 'SCP Gym n\'a pas répondu comme prévu.'}</p><button data-retry="${esc(k)}">Réessayer</button><button data-site>Voir le site</button><button data-diag>Copier le diagnostic</button></div>` : sk(h, n);
 const head = t => `<div class="head"><button class="ib" data-back aria-label="Retour">${ic('back')}</button><h1 style="font-size:24px">${esc(t)}</h1></div>`;
 const ek = (w, s, i) => `exercise|${w}|${s}|${i}`;
+const sk1 = (w, s, i) => `${w}|${s}|${i}`;
 const count = s => Object.values(done[s] || {}).reduce((a, b) => a + b, 0);
 
 const SCREEN = {
@@ -234,7 +258,7 @@ const SCREEN = {
     const k = `session|${V.w}|${V.x}`, L = val(k), s = val('week|' + V.w)?.find(x => x.id === V.x), c = count(V.x);
     return head(nice(s?.name || 'Séance')) + (L ? `<button class="cta" data-start>${ic('play')}${c ? 'Reprendre' : 'Commencer'}</button><h2>${L.length} exercices</h2>` + L.map((n, i) => {
       const e = val(ek(V.w, V.x, i)), d = done[V.x]?.[i] || 0;
-      return `<button class="ex" data-ex="${i}"><div class="th" ${bg(thumb(e?.video))}>${e?.video ? '' : i + 1}</div><div><h3>${esc(nice(n))}</h3><p class="m">${e ? `${e.sets} × ${e.reps}${e.kg ? `, ${fr(e.kg)} kg` : ''}` : err[ek(V.w, V.x, i)] ? 'Toucher pour relire' : 'Lecture…'}</p></div>${e && d >= e.sets ? `<span class="ok">${ic('check')}</span>` : ''}</button>`;
+      return `<button class="ex" data-ex="${i}"><div class="th" ${bg(thumb(e?.video))}>${e?.video ? '' : i + 1}</div><div><h3>${esc(nice(n))}</h3><p class="m">${e ? `${e.sets} × ${e.reps}${e.kg ? `, ${fr(e.kg)} kg` : ''}` : err[ek(V.w, V.x, i)] ? 'Toucher pour relire' : 'Lecture…'}</p></div>${{ wait: '<span class="m">Envoi…</span>', ok: '<span class="m ok">Envoyé</span>', ko: '<span class="m bad">Pas envoyé</span>', maybe: '<span class="m bad">À vérifier</span>' }[sent[sk1(V.w, V.x, i)]?.st] || ''}${e && d >= e.sets ? `<span class="ok">${ic('check')}</span>` : ''}</button>`;
     }).join('') : hold(k, 76, 6));
   },
   play() {
@@ -248,7 +272,11 @@ const SCREEN = {
 ${d < e.sets ? `<button class="cta alt" data-skip>${V.i < L.length - 1 ? 'Passer cet exercice' : 'Terminer la séance'}</button>` : ''}
 ${e.tip ? `<div class="tip"><p class="m">Conseil du coach</p><p>${esc(e.tip)}</p></div>` : ''}<p class="m" style="margin-top:14px">Repos : ${e.rest} s</p>`;
   },
-  end() { return `<div style="min-height:70vh;display:flex;flex-direction:column;justify-content:center"><h1>Séance terminée</h1><p class="big" style="margin-top:20px">${V.n} séries</p><p class="m">Notée sur ce téléphone. Pour prévenir ton coach, valide aussi la séance sur SCP Gym.</p><button class="cta" data-site>Ouvrir SCP Gym</button><button class="cta alt" data-tab="home">Retour à l'accueil</button></div>` },
+  rate() {
+    const e = val(ek(V.w, V.x, V.i)), o = sent[sk1(V.w, V.x, V.i)];
+    return head('Exercice terminé') + `<h2 style="margin-top:8px">${esc(nice(e.name))}</h2>${o?.st === 'maybe' ? '<p class="err">Le dernier envoi est peut-être déjà arrivé. Vérifie sur le site avant de renvoyer.</p>' : ''}<h2>Difficulté ressentie</h2><div class="lv">${['Facile', 'Moyen', 'Difficile'].map(l => `<button data-lv="${l}" aria-pressed="false">${l}</button>`).join('')}</div><h2>Un mot pour ton coach</h2><textarea id="note" maxlength="1000" placeholder="Facultatif" aria-label="Commentaire pour le coach"></textarea><button class="cta" data-send disabled>Envoyer à mon coach</button><button class="cta alt" data-nosend>Continuer sans envoyer</button><p class="m" style="margin-top:14px">L'envoi valide cet exercice sur SCP Gym, avec ta difficulté et ton commentaire.</p>`;
+  },
+  end() { return `<div style="min-height:70vh;display:flex;flex-direction:column;justify-content:center"><h1>Séance terminée</h1><p class="big" style="margin-top:20px">${V.n} séries</p><p class="m">${endMsg()}</p>${Object.keys(sent).some(k => k.startsWith(`${V.w}|${V.x}|`) && /ko|maybe/.test(sent[k].st)) ? '<button class="cta" data-site>Vérifier sur SCP Gym</button>' : ''}<button class="cta alt" data-tab="home">Retour à l'accueil</button></div>` },
   food() {
     const n = val('nutrition'); if (!n) return '<h1>Nutrition</h1>' + hold('nutrition', 120, 3);
     const B = []; for (const t of n.diet) { if (!B.length || /^(à faire|voici|petit d|d[ée]jeuner|collation|d[iî]ner|suppl[ée]mentation|à lire|conversion)/i.test(t)) B.push([t]); else B.at(-1).push(t) }
@@ -270,7 +298,11 @@ function outline(e, n = 0) {
 const snaps = {};
 const snap = (k, m) => { try { snaps[k.split('|')[0]] = `== ${k.split('|')[0]} : ${m}\n${hide(path())}\n${outline(page()).slice(0, 5000)}` } catch {} };
 function diag() {
-  const t = document.createElement('textarea'); t.value = 'Coach Live v3\n' + (Object.values(snaps).join('\n\n') || hide(path()) + '\n' + outline(page())); document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+  const t = document.createElement('textarea'); t.value = 'Coach Live v4\n' + (Object.values(snaps).join('\n\n') || hide(path()) + '\n' + outline(page())); document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+}
+function endMsg() {
+  const a = Object.keys(sent).filter(k => k.startsWith(`${V.w}|${V.x}|`)).map(k => sent[k].st), n = x => a.filter(y => y === x).length, p = (k, t, u) => k ? [k + ' ' + (k > 1 ? u : t)] : [];
+  return [...p(n('ok'), 'exercice envoyé', 'exercices envoyés'), ...p(n('wait'), 'envoi en cours, garde l\'appli ouverte', 'envois en cours, garde l\'appli ouverte'), ...p(n('ko'), 'exercice pas envoyé', 'exercices pas envoyés'), ...p(n('maybe'), 'envoi à vérifier', 'envois à vérifier')].join(', ') || 'Rien n\'a été envoyé à SCP Gym.';
 }
 const KS = [['protein', 'Protéines', 'P'], ['carbohydrate', 'Glucides', 'G'], ['lipid', 'Lipides', 'L']];
 const sess = (w, s) => `<button class="pic" style="min-height:130px;padding:14px;${s.pic ? `background-image:url('${esc(encodeURI(decodeURI(s.pic)))}')` : ''}" data-go="session" data-w="${esc(w)}" data-x="${esc(s.id)}"><h3>${esc(nice(s.name))}</h3></button>`;
@@ -283,7 +315,7 @@ function graph() {
 /* ce que chaque écran relit sur le site à l'ouverture */
 const NEED = {
   home: () => ['weeks', ...(val('weeks')?.[0] ? ['week|' + val('weeks')[0].id] : []), 'measure|poids', 'nutrition', 'me'], train: () => ['weeks'], week: () => ['week|' + V.w],
-  session: () => [`session|${V.w}|${V.x}`], play: () => [ek(V.w, V.x, V.i)], end: () => [], food: () => ['nutrition'], foods: () => ['foods|' + V.k], prog: () => ['measure|' + V.m]
+  session: () => [`session|${V.w}|${V.x}`], play: () => [ek(V.w, V.x, V.i)], rate: () => [], end: () => [], food: () => ['nutrition'], foods: () => ['foods|' + V.k], prog: () => ['measure|' + V.m]
 };
 let last = '', built = '';
 function render(keep) {
@@ -291,14 +323,15 @@ function render(keep) {
   const h = SCREEN[V.s](); if (h !== built || !keep) { const v = keep && q('#vbox iframe') ? q('#vbox') : null; view.innerHTML = built = h; if (v) q('#vbox')?.replaceWith(v) }
   if (keep) view.scrollTop = y; else view.scrollTop = 0;
   if (q('#fq')) { if (keep && f) q('#fq').value = f; q('#fq').oninput = foodList; foodList() } graph();
-  app.classList.toggle('play', V.s === 'play' || V.s === 'end');
+  app.classList.toggle('play', /^(play|rate|end)$/.test(V.s));
   q('nav').innerHTML = TABS.map(([k, t, i]) => `<button data-tab="${k}" ${k === tab ? 'aria-current="page"' : ''}>${ic(i)}${t}</button>`).join(''); status();
 }
-function show(v, push = true) { if (push) stack.push(V); V = v; render(); drop(() => false); NEED[V.s]().forEach((k, i) => ask(k, 9 - i * .1)); if (V.s === 'session') prefetch() }
+function show(v, push = true) { if (push) stack.push(V); V = v; render(); drop(() => false); NEED[V.s]().forEach((k, i) => ask(k, 9 - i * .1)); if (V.s === 'session') prefetch(); pump() }
 function prefetch() { if (V.s !== 'session' && V.s !== 'play') return; (val(`session|${V.w}|${V.x}`) || []).forEach((_, i) => ask(ek(V.w, V.x, i), V.s === 'play' && i > V.i ? 2 : 1, false)) }
 function paint(k) {
   if (k === 'weeks' && V.s === 'home' && val('weeks')?.[0]) ask('week|' + val('weeks')[0].id, 8.95);
   if (k?.startsWith('session|')) prefetch();
+  if (V.s === 'rate') return status();
   if (k && V.s === 'play' && k !== ek(V.w, V.x, V.i)) return status();
   if (k && document.activeElement === host && $.activeElement?.id === 'fq') return status();
   render(true);
@@ -320,14 +353,17 @@ function site(on) { paused = on; app.hidden = on; q('#pill').hidden = !on; host.
 
 /* séance guidée */
 let restEnd = 0, restLen = 1, ac;
-function finish() { const n = count(V.x); logs.push({ s: V.x, w: V.w, t: Date.now(), n }); put('logs', logs); delete done[V.x]; put('done', done); stack = []; tab = 'home'; show({ s: 'end', n }, false) }
-function nextEx() { const L = val(`session|${V.w}|${V.x}`); if (V.i < L.length - 1) show({ ...V, i: V.i + 1 }, false); else finish() }
-function setDone(n) { const e = val(ek(V.w, V.x, V.i)); (done[V.x] ||= {})[V.i] = n; put('done', done); render(true); if (n && n < e.sets + 1 && e.rest) { restLen = e.rest * 1000; restEnd = Date.now() + restLen; try { ac ??= new AudioContext; ac.resume() } catch {} tick(); if (n >= e.sets) nextAfter = true } else if (n >= e.sets) nextEx() }
-let nextAfter = false;
+function finish() { const n = count(V.x); logs.push({ s: V.x, w: V.w, t: Date.now(), n }); put('logs', logs); delete done[V.x]; put('done', done); stack = []; tab = 'home'; show({ s: 'end', n, w: V.w, x: V.x }, false) }
+function nextEx() { const L = val(`session|${V.w}|${V.x}`); if (V.i < L.length - 1) show({ s: 'play', w: V.w, x: V.x, i: V.i + 1 }, false); else finish() }
+const startRest = sec => { if (!sec) return; restLen = sec * 1000; restEnd = Date.now() + restLen; try { ac ??= new AudioContext; ac.resume() } catch {} tick() };
+const rate = () => show({ s: 'rate', w: V.w, x: V.x, i: V.i });
+function setDone(n) { const e = val(ek(V.w, V.x, V.i)); (done[V.x] ||= {})[V.i] = n; put('done', done); if (n >= e.sets) return rate(); render(true); startRest(e.rest) }
+/* après l'évaluation : exercice suivant, avec le repos */
+function leave() { const e = val(ek(V.w, V.x, V.i)); stack.pop(); nextEx(); if (V.s === 'play') startRest(e.rest) }
 function tick() {
-  const r = q('#rest'); if (!restEnd) { if (!r.hidden) { r.hidden = true; if (nextAfter) { nextAfter = false; nextEx() } } return }
+  const r = q('#rest'); if (!restEnd) { r.hidden = true; return }
   const l = restEnd - Date.now(); if (l <= 0) { restEnd = 0; try { navigator.vibrate?.([200, 100, 200]); const o = ac.createOscillator(); o.frequency.value = 880; o.connect(ac.destination); o.start(); o.stop(ac.currentTime + .4) } catch {} return tick() }
-  if (r.hidden) { r.hidden = false; r.innerHTML = `<p>Repos</p><b></b><div class="bar"><i></i></div><button class="cta" data-plus>+15 secondes</button><button class="cta" data-rx>${nextAfter ? 'Exercice suivant' : 'Reprendre maintenant'}</button>` }
+  if (r.hidden) { r.hidden = false; r.innerHTML = `<p>Repos</p><b></b><div class="bar"><i></i></div><button class="cta" data-plus>+15 secondes</button><button class="cta" data-rx>Reprendre maintenant</button>` }
   const s = Math.ceil(l / 1000); r.querySelector('b').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); r.querySelector('i').style.width = Math.min(100, l / restLen * 100) + '%';
 }
 setInterval(tick, 200);
@@ -339,12 +375,15 @@ $.addEventListener('click', ev => {
   if (h('retry')) { ask(d.retry, 9); return render(true) }
   if (h('diag')) { diag(); b.textContent = 'Copié'; return }
   if (h('go')) return show({ s: d.go, w: d.w, x: d.x, k: d.k });
-  if (h('start')) { const L = val(`session|${V.w}|${V.x}`); let i = L.findIndex((_, i) => { const e = val(ek(V.w, V.x, i)); return !e || (done[V.x]?.[i] || 0) < e.sets }); return show({ s: 'play', w: V.w, x: V.x, i: Math.max(0, i) }) }
+  if (h('lv')) { V.lv = d.lv; $.querySelectorAll('[data-lv]').forEach(x => x.setAttribute('aria-pressed', x === b)); q('[data-send]').disabled = false; return }
+  if (h('send')) { const id = sk1(V.w, V.x, V.i); if (!V.lv || sent[id]?.st === 'wait') return; b.disabled = true; sent[id] = { w: V.w, name: val(ek(V.w, V.x, V.i)).name, level: V.lv, note: q('#note').value.trim(), st: 'wait' }; put('sent', sent); leave(); return ask('SEND|' + id, 99) }
+  if (h('nosend')) return leave();
+  if (h('start')) { if (!count(V.x)) { for (const k in sent) if (k.startsWith(`${V.w}|${V.x}|`) && sent[k].st !== 'wait') delete sent[k]; put('sent', sent) } const L = val(`session|${V.w}|${V.x}`); let i = L.findIndex((_, i) => { const e = val(ek(V.w, V.x, i)); return !e || (done[V.x]?.[i] || 0) < e.sets }); return show({ s: 'play', w: V.w, x: V.x, i: Math.max(0, i) }) }
   if (h('ex')) return show({ s: 'play', w: V.w, x: V.x, i: +d.ex });
   if (h('m')) return show({ s: 'prog', m: d.m }, false);
   if (h('vid')) { q('#vbox').innerHTML = `<div class="vid"><iframe allow="autoplay;encrypted-media;fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/${encodeURIComponent(d.vid)}?autoplay=1&playsinline=1&rel=0"></iframe></div>`; return }
   if (h('set')) { const n = +d.set, w = done[V.x]?.[V.i] || 0; if (n < w) { done[V.x][V.i] = n; put('done', done); return render(true) } return setDone(n + 1) }
-  if (h('next')) { const e = val(ek(V.w, V.x, V.i)), w = done[V.x]?.[V.i] || 0; return w < e.sets ? setDone(w + 1) : nextEx() }
+  if (h('next')) { const e = val(ek(V.w, V.x, V.i)), w = done[V.x]?.[V.i] || 0; return w < e.sets ? setDone(w + 1) : sent[sk1(V.w, V.x, V.i)] ? nextEx() : rate() }
   if (h('skip')) return nextEx(); if (h('plus')) { restEnd += 15000; restLen += 15000; return tick() } if (h('rx')) { restEnd = 0; return tick() }
 });
 
@@ -353,7 +392,7 @@ let was = null;
 setInterval(() => {
   const on = inside(); if (on === was) return; was = on;
   if (on) { document.documentElement.append(host); host.hidden = false; host.style.display = ''; if (!paused) show(V, false) }
-  else { host.style.display = 'none'; host.hidden = true; jobs = []; if (path() === '/login') { store = {}; put('store', store) } }
+  else { host.style.display = 'none'; host.hidden = true; for (const k in sent) if (sent[k].st === 'wait') sent[k].st = 'ko'; put('sent', sent); jobs = []; if (path() === '/login') { store = {}; put('store', store) } }
 }, 250);
 window.__coach = { back: () => !host.hidden && host.isConnected && back(), READ, state: () => ({ V, store, err, busy }) };
 })();

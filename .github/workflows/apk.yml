@@ -11,4 +11,4 @@ jobs:
         run: bash build.sh
       - name: Mettre en ligne
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "v1.${{ github.run_number }}" CoachLive.apk --target "$GITHUB_SHA" --title "Coach Live 1.${{ github.run_number }}" --notes "Télécharger CoachLive.apk sur le téléphone Android, puis l'ouvrir pour l'installer."
+        run: mv CoachLive.apk "CoachLive-1.${{ github.run_number }}.apk" && gh release create "v1.${{ github.run_number }}" "CoachLive-1.${{ github.run_number }}.apk" --target "$GITHUB_SHA" --title "Coach Live 1.${{ github.run_number }}" --notes "Télécharger le fichier apk sur le téléphone Android, puis l'ouvrir pour l'installer."
