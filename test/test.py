@@ -1,6 +1,6 @@
 import pathlib,json
 from playwright.sync_api import sync_playwright as P
-H=pathlib.Path(__file__).parent; js=(H/'../app/src/main/assets/coach.js').read_text(); mock=(H/'mock.html').read_text()
+H=pathlib.Path(__file__).parent; js='\n'.join((H/'../app/src/main/assets'/f).read_text() for f in ['fonts.js','art.js','coach.js']); mock=(H/'mock.html').read_text()
 with P() as p:
     b=p.chromium.launch(); g=b.new_page(viewport={'width':390,'height':780}); er=[]
     g.on('pageerror',lambda e:er.append(str(e)))
@@ -25,4 +25,7 @@ with P() as p:
     c('[data-lv=Moyen]'); g.locator('#coach-root #note').fill('Épaule <b>ok'); g.screenshot(path='/tmp/7.png'); c('[data-send]'); g.wait_for_timeout(9000)
     print('ecritures avant',w0,'apres',g.evaluate('[writes,window.sentLog]'), g.evaluate('localStorage["coach-sent"]'), g.evaluate('__coach.state().V'), er)
     c('[data-rx]'); g.evaluate('__coach.back()'); g.wait_for_timeout(2500); g.screenshot(path='/tmp/8.png')
+    c('[data-ex="2"]'); g.wait_for_timeout(1200); c('[data-next]'); g.wait_for_timeout(260); g.screenshot(path='/tmp/9.png'); g.wait_for_timeout(900); c('[data-rx]'); g.wait_for_timeout(200); g.screenshot(path='/tmp/10.png')
+    c('[data-vid]'); g.evaluate("window.fr=document.querySelector('#coach-root').shadowRoot.querySelector('#vbox iframe')"); c('[data-next]'); g.wait_for_timeout(1000); c('[data-rx]'); print('video conservee', g.evaluate("fr===document.querySelector('#coach-root').shadowRoot.querySelector('#vbox iframe')&&fr.isConnected"))
+    c('[data-next]'); g.wait_for_timeout(1000); c('[data-nosend]'); g.wait_for_timeout(1200); g.screenshot(path='/tmp/11.png'); c('[data-tab=home]'); g.wait_for_timeout(1500); g.screenshot(path='/tmp/12.png'); c('nav [data-tab=train]'); g.wait_for_timeout(1500); g.screenshot(path='/tmp/13.png'); print(er)
     b.close()

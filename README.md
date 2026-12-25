@@ -6,4 +6,6 @@ Application Android personnelle et non officielle : elle ouvre SCP Gym avec le c
 - Lecture en direct. Seul envoi possible : l'évaluation d'un exercice, quand la personne touche « Envoyer à mon coach ».
 - Ce dépôt ne contient aucune donnée personnelle.
 
+Illustrations originales. Polices Dela Gothic One et M PLUS Rounded 1c (SIL OFL 1.1).
+
 Téléchargement : onglet **Releases**, fichier `CoachLive-….apk`.
